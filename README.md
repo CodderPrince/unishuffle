@@ -165,4 +165,6 @@ fvm flutter build apk --release --split-per-abi
 ```
 
 Output APK location:
-`build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`
+```bash
+`Apk/UniSuffle.apk`
+```
