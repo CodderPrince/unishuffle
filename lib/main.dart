@@ -6,7 +6,6 @@ import 'app/theme_controller.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Inject ThemeController permanently so it never gets deleted
   Get.put(ThemeController(), permanent: true);
 
   runApp(const UniShuffleApp());
@@ -17,31 +16,34 @@ class UniShuffleApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Safely retrieve or instantiate ThemeController
     final ThemeController themeController = Get.find<ThemeController>();
 
-    return Obx(() => GetMaterialApp(
-      title: 'UniShuffle',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        primaryColor: const Color(0xFF006B4D),
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF006B4D),
-          brightness: Brightness.light,
+    return Obx(
+      () => GetMaterialApp(
+        title: 'UniShuffle',
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          useMaterial3: true,
+          primaryColor: const Color(0xFF006B4D),
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: const Color(0xFF006B4D),
+            brightness: Brightness.light,
+          ),
         ),
-      ),
-      darkTheme: ThemeData(
-        useMaterial3: true,
-        brightness: Brightness.dark,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF00E699),
+        darkTheme: ThemeData(
+          useMaterial3: true,
           brightness: Brightness.dark,
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: const Color(0xFF00E699),
+            brightness: Brightness.dark,
+          ),
         ),
+        themeMode: themeController.isDarkMode.value
+            ? ThemeMode.dark
+            : ThemeMode.light,
+        initialRoute: AppPages.initial,
+        getPages: AppPages.routes,
       ),
-      themeMode: themeController.isDarkMode.value ? ThemeMode.dark : ThemeMode.light,
-      initialRoute: AppPages.initial,
-      getPages: AppPages.routes,
-    ));
+    );
   }
 }
