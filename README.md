@@ -1,4 +1,3 @@
-```markdown
 # UniShuffle 🎲
 
 **UniShuffle** is a modern, responsive, and feature-rich Flutter application designed to automate student group formation, topic allocations, and lottery draws. Built with **GetX** for reactive state management, clean architecture principles, and REST API integration, UniShuffle provides seamless group management for educators, workshop facilitators, and students.
@@ -167,7 +166,3 @@ fvm flutter build apk --release --split-per-abi
 
 Output APK location:
 `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`
-
-```
-
-```
