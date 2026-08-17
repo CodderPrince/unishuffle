@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'app/routes.dart';
+import 'app/theme_controller.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Inject ThemeController permanently so it never gets deleted
+  Get.put(ThemeController(), permanent: true);
+
   runApp(const UniShuffleApp());
 }
 
@@ -12,7 +17,10 @@ class UniShuffleApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GetMaterialApp(
+    // Safely retrieve or instantiate ThemeController
+    final ThemeController themeController = Get.find<ThemeController>();
+
+    return Obx(() => GetMaterialApp(
       title: 'UniShuffle',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
@@ -31,9 +39,9 @@ class UniShuffleApp extends StatelessWidget {
           brightness: Brightness.dark,
         ),
       ),
-      themeMode: ThemeMode.system,
+      themeMode: themeController.isDarkMode.value ? ThemeMode.dark : ThemeMode.light,
       initialRoute: AppPages.initial,
       getPages: AppPages.routes,
-    );
+    ));
   }
 }

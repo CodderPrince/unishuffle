@@ -16,87 +16,195 @@ class _LotteryScreenState extends State<LotteryScreen> {
   final StudentController studentController = Get.find();
   final TopicController topicController = Get.find();
 
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      lotteryController.generateShuffle(
-        studentController.activeStudents,
-        topicController.localTopics,
-      );
-    });
+  Future<void> _startLotteryProcess() async {
+    await lotteryController.generateShuffle(
+      studentController.activeStudents,
+      topicController.localTopics,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Shuffling...")),
-      body: Obx(() {
-        if (lotteryController.isShuffling.value) {
-          return const Center(
+      appBar: AppBar(
+        title: const Text("Lottery Draw", style: TextStyle(fontWeight: FontWeight.bold)),
+        elevation: 0,
+      ),
+      body: SafeArea(
+        child: Obx(() {
+          final studentCount = studentController.activeStudents.length;
+          final topicCount = topicController.localTopics.length;
+          final isShuffling = lotteryController.isShuffling.value;
+
+          if (isShuffling) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const SizedBox(
+                    width: 70,
+                    height: 70,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 6,
+                      color: Color(0xFF00B377),
+                    ),
+                  ),
+                  const SizedBox(height: 32),
+                  const Text(
+                    "🎰 Running Lottery...",
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    "Randomly assigning topics & grouping students",
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Theme.of(context).colorScheme.outline,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }
+
+          return Padding(
+            padding: const EdgeInsets.all(20.0),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                CircularProgressIndicator(strokeWidth: 5),
-                SizedBox(height: 20),
-                Text(
-                  "🎲 Randomizing Students & Topics...",
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                const Spacer(),
+                Center(
+                  child: Container(
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF00B377).withOpacity(0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.casino_rounded,
+                      size: 80,
+                      color: Color(0xFF00B377),
+                    ),
+                  ),
                 ),
+                const SizedBox(height: 24),
+                const Text(
+                  "Ready to Spin?",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  "Press the button below to randomly generate groups and assign topics.",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Theme.of(context).colorScheme.outline,
+                  ),
+                ),
+                const Spacer(),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).cardColor,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: Theme.of(context).dividerColor.withOpacity(0.1),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      _StatTile(
+                        icon: Icons.people_alt_outlined,
+                        label: "Active Students",
+                        value: "$studentCount",
+                      ),
+                      Container(height: 30, width: 1, color: Theme.of(context).dividerColor),
+                      _StatTile(
+                        icon: Icons.topic_outlined,
+                        label: "Topics",
+                        value: "$topicCount",
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+                ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    backgroundColor: const Color(0xFF00B377),
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    elevation: 2,
+                  ),
+                  icon: const Icon(Icons.play_arrow_rounded, size: 28),
+                  label: const Text(
+                    "Start Lottery Draw",
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                  onPressed: (studentCount == 0)
+                      ? null
+                      : () async {
+                    await _startLotteryProcess();
+                    Get.toNamed('/result');
+                  },
+                ),
+                const SizedBox(height: 12),
               ],
             ),
           );
-        }
+        }),
+      ),
+    );
+  }
+}
 
-        return Column(
+class _StatTile extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+
+  const _StatTile({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Row(
           children: [
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  ElevatedButton.icon(
-                    icon: const Icon(Icons.refresh),
-                    label: const Text("Shuffle Again"),
-                    onPressed: () => lotteryController.generateShuffle(
-                      studentController.activeStudents,
-                      topicController.localTopics,
-                    ),
-                  ),
-                  ElevatedButton.icon(
-                    icon: const Icon(Icons.check_circle),
-                    label: const Text("Done / Results"),
-                    onPressed: () => Get.toNamed('/result'),
-                  )
-                ],
+            Icon(icon, size: 18, color: const Color(0xFF00B377)),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                color: Theme.of(context).colorScheme.outline,
               ),
             ),
-            Expanded(
-              child: ListView.builder(
-                itemCount: lotteryController.generatedGroups.length,
-                itemBuilder: (context, index) {
-                  final group = lotteryController.generatedGroups[index];
-                  return Card(
-                    margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    child: ExpansionTile(
-                      title: Text("Group ${group.groupNumber} (${group.members.length} Members)",
-                          style: const TextStyle(fontWeight: FontWeight.bold)),
-                      subtitle: Text("Topic: ${group.topic?.title ?? 'No Topic Assigned'}"),
-                      children: group.members
-                          .map((m) => ListTile(
-                        dense: true,
-                        title: Text(m.name),
-                        leading: Text(m.id),
-                      ))
-                          .toList(),
-                    ),
-                  );
-                },
-              ),
-            )
           ],
-        );
-      }),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ],
     );
   }
 }

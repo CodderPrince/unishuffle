@@ -9,15 +9,13 @@ class LotteryController extends GetxController {
   var generatedGroups = <Group>[].obs;
   var isShuffling = false.obs;
 
-  void generateShuffle(List<Student> students, List<Topic> topics) async {
+  Future<void> generateShuffle(List<Student> students, List<Topic> topics) async {
     if (students.isEmpty) return;
 
     isShuffling.value = true;
-    await Future.delayed(const Duration(seconds: 1)); // Simulating shuffling process
+    await Future.delayed(const Duration(seconds: 1));
 
     List<Student> pool = List.from(students)..shuffle(Random());
-    List<Topic> topicPool = List.from(topics)..shuffle(Random());
-
     int groupCount = numberOfGroups.value;
     if (groupCount <= 0) groupCount = 1;
 
@@ -28,8 +26,20 @@ class LotteryController extends GetxController {
     }
 
     List<Group> results = [];
+    final random = Random();
+
     for (int i = 0; i < groupCount; i++) {
-      Topic? assignedTopic = (i < topicPool.length) ? topicPool[i] : null;
+      Topic? assignedTopic;
+      if (topics.isNotEmpty) {
+        if (topics.length == 1) {
+          // If 1 topic exists, assign it to all groups
+          assignedTopic = topics.first;
+        } else {
+          // If multiple topics exist, pick randomly from topics pool
+          assignedTopic = topics[random.nextInt(topics.length)];
+        }
+      }
+
       results.add(Group(
         groupNumber: i + 1,
         members: groupedMembers[i],
