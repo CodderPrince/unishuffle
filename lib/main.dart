@@ -2,11 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'app/routes.dart';
 import 'app/theme_controller.dart';
+import 'core/services/analytics_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   Get.put(ThemeController(), permanent: true);
+
+  // Trigger tracking asynchronously
+  AnalyticsService.trackFirstLaunch();
 
   runApp(const UniShuffleApp());
 }
@@ -19,7 +23,7 @@ class UniShuffleApp extends StatelessWidget {
     final ThemeController themeController = Get.find<ThemeController>();
 
     return Obx(
-      () => GetMaterialApp(
+          () => GetMaterialApp(
         title: 'UniShuffle',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
